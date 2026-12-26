@@ -1,4 +1,3 @@
-cat << 'END' > README.md
 # ROS 2 AMR Journey (30-Day Build)
 Environment: WSL2 (Ubuntu 26.04) | ROS 2 Lyrical Luth | Gazebo Jetty
 
