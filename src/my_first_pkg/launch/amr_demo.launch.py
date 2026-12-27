@@ -11,5 +11,7 @@ def generate_launch_description():
         Node(package='my_first_pkg',
              executable='listener',
              name='safety_monitor',
-             output='screen',),
+             output='screen',
+             parameters=[{'max_speed': 0.5 }]),
+             
     ])

@@ -8,15 +8,17 @@ class VelocityMonitor(Node):
     def __init__(self):
         super().__init__('cmd_vel_monitor')
         self.sub = self.create_subscription(TwistStamped,'cmd_vel',self.cmd_callback,10)
-        self.max_speed = 0.6
+        self.declare_parameter('max_speed',0.5)
 
     def cmd_callback(self,msg):
         lin_x = msg.twist.linear.x
         ang_z = msg.twist.angular.z
+        max_speed = self.get_parameter('max_speed').get_parameter_value().double_value
+        self.get_logger().info(f'Current max_speed limit: {max_speed:.2f} m/s')
 
-        if abs(lin_x) > self.max_speed:
+        if abs(lin_x) > max_speed:
             self.get_logger().warning(
-                f'SAFETY LIMIT! linear.x={lin_x:.2f} m/s exceeds {self.max_speed:.2f} m/s'
+                f'SAFETY LIMIT! linear.x={lin_x:.2f} m/s exceeds {max_speed:.2f} m/s'
             )
         else:
             self.get_logger().info(
