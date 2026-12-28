@@ -29,7 +29,11 @@ setup(
     entry_points={
         'console_scripts': [
             'talker=my_first_pkg.talker:main',
-            'listener=my_first_pkg.listener:main'
+            'listener=my_first_pkg.listener:main',
+            'e_stop_client = my_first_pkg.e_stop_client:main',
+            'drive_distance_client = my_first_pkg.drive_distance_client:main',
+            'drive_distance_server = my_first_pkg.drive_distance_server:main',
+
 
         ],
     },
