@@ -1,0 +1,12 @@
+#Goal
+float32 target_distance
+---
+#result
+float32 final_distance
+bool success
+string message
+---
+#feedback
+float32 current_distance
+float32 percent_complete
+

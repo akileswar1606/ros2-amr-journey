@@ -3,6 +3,7 @@ import time
 from rclpy.node import Node
 from rclpy.action import ActionServer,GoalResponse,CancelResponse
 from example_interfaces.action import Fibonacci
+from amr_interfaces.action import DriveDistance
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 
@@ -10,7 +11,7 @@ class DriveDistanceServer(Node):
     def __init__(self):
         super().__init__('drive_distance_server')
         self._cb_group = ReentrantCallbackGroup()
-        self._action_server = ActionServer(self,Fibonacci,'drive_distance', execute_callback= self.execute_callback, goal_callback = self.goal_callback,
+        self._action_server = ActionServer(self,DriveDistance,'drive_distance', execute_callback= self.execute_callback, goal_callback = self.goal_callback,
                                            cancel_callback=self.cancel_callback,callback_group = self._cb_group,)
 
     def cancel_callback(self,goal_handle):
@@ -20,40 +21,42 @@ class DriveDistanceServer(Node):
 
 
     def execute_callback(self,goal_handle):
-        target = goal_handle.request.order
+        target = goal_handle.request.target_distance
         self.get_logger().info(f'Driving {target} m...')
 
-        feedback_msg = Fibonacci.Feedback()
-        feedback_msg.sequence =[]
-        result = Fibonacci.Result()
+        feedback_msg = DriveDistance.Feedback()
+        #feedback_msg.current_distance = []
+        result = DriveDistance.Result()
+        meter = 0.0
 
-
-
-        for meter in range(1,target+1):
+        while meter < target :
             if goal_handle.is_cancel_requested:
                 goal_handle.canceled()
                 self.get_logger().warning(f'STOPPED safely at {meter-1} m (CANCELED).')
-                result.sequence = feedback_msg.sequence
+                result.final_distance = feedback_msg.current_distance
                 return result
 
-
+            meter = meter + 1.0
             time.sleep(1.0)
-            feedback_msg.sequence.append(meter)
+            feedback_msg.current_distance = meter 
             goal_handle.publish_feedback(feedback_msg)
             self.get_logger().info(f'At {meter} m')
 
+
         goal_handle.succeed()
-        result = Fibonacci.Result()
-        result.sequence = [target]
+        result = DriveDistance.Result()
+        result.success = True
+        result.message  = "successfully Reached"
+        result.final_distance = target
         self.get_logger().info(f'Result: {result}')
         return result
 
     def goal_callback(self,goal_request):
-        if goal_request.order <= 0:
-            self.get_logger().info(f'REJECTED invalid distance: {goal_request.order} m')
+        if goal_request.target_distance <= 0:
+            self.get_logger().info(f'REJECTED invalid distance: {goal_request.target_distance} m')
             return GoalResponse.REJECT
 
-        self.get_logger().info(f'ACCEPTED distance: {goal_request.order} m')
+        self.get_logger().info(f'ACCEPTED distance: {goal_request.target_distance} m')
         return GoalResponse.ACCEPT
 
 

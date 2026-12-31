@@ -2,18 +2,19 @@ import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from example_interfaces.action import Fibonacci
+from amr_interfaces.action import DriveDistance
 
 
 class DriveDistanceClient(Node):
     def __init__(self):
         super().__init__('drive_distance_client')
-        self._action_client = ActionClient(self, Fibonacci, 'drive_distance')
+        self._action_client = ActionClient(self, DriveDistance, 'drive_distance')
         self._goal_handle = None   # <-- ADD 1: store the active goal handle
 
     def send_goal(self, meters):
         self._action_client.wait_for_server()
-        goal = Fibonacci.Goal()
-        goal.order = meters
+        goal = DriveDistance.Goal()
+        goal.target_distance = meters
         send_goal_future = self._action_client.send_goal_async(
             goal,
             feedback_callback=self.feedback_callback
@@ -22,8 +23,8 @@ class DriveDistanceClient(Node):
         self.get_logger().info(f'Sent goal: {meters} m')
 
     def feedback_callback(self, feedback_msg):
-        progress = feedback_msg.feedback.sequence
-        current_meter = progress[-1]
+        progress = feedback_msg.feedback.current_distance
+        current_meter = progress
         self.get_logger().info(f'live feedback: AMR at {current_meter} m')
 
     def goal_response_callback(self, future):
@@ -40,7 +41,7 @@ class DriveDistanceClient(Node):
 
     def get_result_callback(self, future):
         result = future.result().result
-        self.get_logger().info(f'Finished! Final Path: {result.sequence}')
+        self.get_logger().info(f'Finished! Final Path: {result.final_distance}')
         rclpy.shutdown()
 
     def cancel_goal(self):   # <-- ADD 3: send cancel request
@@ -54,7 +55,7 @@ class DriveDistanceClient(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = DriveDistanceClient()
-    node.send_goal(10)
+    node.send_goal(10.0)
 
     try:
         rclpy.spin(node)
