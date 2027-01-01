@@ -10,6 +10,7 @@ class DriveDistanceClient(Node):
         super().__init__('drive_distance_client')
         self._action_client = ActionClient(self, DriveDistance, 'drive_distance')
         self._goal_handle = None   # <-- ADD 1: store the active goal handle
+        self.declare_parameter('distance',5.0)
 
     def send_goal(self, meters):
         self._action_client.wait_for_server()
@@ -55,7 +56,8 @@ class DriveDistanceClient(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = DriveDistanceClient()
-    node.send_goal(10.0)
+    distance = node.get_parameter('distance').value
+    node.send_goal(distance)
 
     try:
         rclpy.spin(node)

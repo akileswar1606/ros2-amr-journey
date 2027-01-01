@@ -1,0 +1,7 @@
+My_controller:
+ ros__parameters:
+  distance: 10.0
+
+My_AMR:
+ ros__parameters:
+  max_distance: 20.0

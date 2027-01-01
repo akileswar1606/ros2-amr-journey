@@ -13,6 +13,7 @@ class DriveDistanceServer(Node):
         self._cb_group = ReentrantCallbackGroup()
         self._action_server = ActionServer(self,DriveDistance,'drive_distance', execute_callback= self.execute_callback, goal_callback = self.goal_callback,
                                            cancel_callback=self.cancel_callback,callback_group = self._cb_group,)
+        self.declare_parameter('max_distance',20.0)
 
     def cancel_callback(self,goal_handle):
         self.get_logger().info('Cancel requested! Stopping safely...')
@@ -52,7 +53,8 @@ class DriveDistanceServer(Node):
         return result
 
     def goal_callback(self,goal_request):
-        if goal_request.target_distance <= 0:
+        max_distance = self.get_parameter('max_distance').value
+        if  0>=  goal_request.target_distance>= max_distance:
             self.get_logger().info(f'REJECTED invalid distance: {goal_request.target_distance} m')
             return GoalResponse.REJECT
 
